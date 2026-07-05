@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Billionaire & the Village Girl</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #1a0f0f;
+    min-height: 100vh;
+    font-family: 'Crimson Text', Georgia, serif;
+    overflow-x: hidden;
+    color: #2C1810;
+  }
+
+  /* === LANDING SCREEN === */
+  .landing {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    position: relative;
+    background: radial-gradient(ellipse at center, #2d1a1a 0%, #1a0f0f 70%);
+  }
+
+  .landing::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.02'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    pointer-events: none;
+  }
+
+  .landing-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 14px;
+    color: #C9A84C;
+    letter-spacing: 8px;
+    text-transform: uppercase;
+    margin-bottom: 40px;
+    opacity: 0.6;
+  }
+
+  /* === 3D BOOK === */
+  .book-scene {
+    width: 340px;
+    height: 480px;
+    perspective: 1500px;
+    position: relative;
+    cursor: pointer;
+    transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  .book-scene.opened {
+    transform: translateX(160px);
+    cursor: default;
+  }
+
+  .book-scene.opened .book-inner {
+    transform: rotateY(-175deg);
+  }
+
+  .book-inner {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  /* Front Cover */
+  .cover-front {
+    position: absolute;
+    width: 340px;
+    height: 480px;
+    background: linear-gradient(145deg, #5a2525 0%, #3d1515 50%, #2a0d0d 100%);
+    border-radius: 4px 14px 14px 4px;
+    backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    box-shadow:
+      inset 3px 0 15px rgba(0,0,0,0.4),
+      inset -1px 0 5px rgba(255,255,255,0.05),
+      8px 8px 40px rgba(0,0,0,0.6);
+    border: 2px solid #6B4423;
+    z-index: 3;
+  }
+
+  .cover-front::before {
+    content: '';
+    position: absolute;
+    inset: 14px;
+    border: 1px solid #8B6914;
+    border-radius: 3px;
+    opacity: 0.5;
+    pointer-events: none;
+  }
+
+  .cover-front::after {
+    content: '';
+    position: absolute;
+    inset: 22px;
+    border: 1px solid #C9A84C;
+    border-radius: 2px;
+    opacity: 0.25;
+    pointer-events: none;
+  }
+
+  .ornament {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 20px 0;
+  }
+
+  .ornament-line {
+    width: 70px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, #C9A84C, transparent);
+  }
+
+  .ornament-diamond {
+    width: 10px;
+    height: 10px;
+    background: #C9A84C;
+    transform: rotate(45deg);
+    box-shadow: 0 0 10px rgba(201,168,76,0.4);
+  }
+
+  .cover-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 30px;
+    font-weight: 700;
+    color: #E8D5A3;
+    text-align: center;
+    line-height: 1.3;
+    text-shadow: 0 2px 12px rgba(0,0,0,0.6);
+    letter-spacing: 1px;
+  }
+
+  .cover-subtitle {
+    font-size: 12px;
+    color: #C9A84C;
+    opacity: 0.6;
+    letter-spacing: 5px;
+    text-transform: uppercase;
+    margin-top: 8px;
+  }
+
+  .cover-author {
+    position: absolute;
+    bottom: 75px;
+    font-size: 10px;
+    color: #C9A84C;
+    opacity: 0.4;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+  }
+
+  .click-hint {
+    position: absolute;
+    bottom: 18px;
+    font-size: 10px;
+    color: #C9A84C;
+    opacity: 0.35;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    animation: pulse 2.5s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 0.25; }
+    50% { opacity: 0.6; }
+  }
+
+  /* Spine */
+  .spine {
+    position: absolute;
+    width: 48px;
+    height: 480px;
+    background: linear-gradient(90deg, #2a0d0d, #4a1c1c, #2a0d0d);
+    left: -48px;
+    top: 0;
+    transform: rotateY(-90deg);
+    transform-origin: right;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px 0 0 4px;
+    box-shadow: inset -3px 0 8px rgba(0,0,0,0.4);
+  }
+
+  .spine-text {
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+    font-family: 'Playfair Display', serif;
+    font-size: 13px;
+    color: #E8D5A3;
+    letter-spacing: 3px;
+    opacity: 0.7;
+  }
+
+  .spine-ribs {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-evenly;
+    pointer-events: none;
+  }
+
+  .spine-rib {
+    width: 100%;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, #6B4423, transparent);
+    opacity: 0.4;
+  }
+
+  /* Pages behind cover */
+  .pages-block {
+    position: absolute;
+    width: 320px;
+    height: 460px;
+    top: 10px;
+    left: 10px;
+    background: #FDF6E3;
+    border-radius: 2px 10px 10px 2px;
+    transform: rotateY(-6deg);
+    transform-origin: left;
+    box-shadow: inset -25px 0 50px rgba(0,0,0,0.08);
+    z-index: 2;
+  }
+
+  .pages-block::before {
+    content: '';
+    position: absolute;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    width: 4px;
+    background: linear-gradient(180deg, transparent, rgba(0,0,0,0.06), transparent);
+  }
+
+  /* Back Cover */
+  .cover-back {
+    position: absolute;
+    width: 340px;
+    height: 480px;
+    background: linear-gradient(145deg, #2a0d0d 0%, #3d1515 50%, #5a2525 100%);
+    border-radius: 14px 4px 4px 14px;
+    transform: rotateY(180deg);
+    backface-visibility: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: inset -3px 0 15px rgba(0,0,0,0.4);
+    border: 2px solid #6B4423;
+    z-index: 1;
+  }
+
+  .back-blurb {
+    padding: 40px;
+    color: #E8D5A3;
+    font-size: 13px;
+    line-height: 2;
+    text-align: center;
+    opacity: 0.65;
+    font-style: italic;
+    font-family: 'Crimson Text', serif;
+  }
+
+  /* === TABLE OF CONTENTS === */
+  .toc-screen {
+    display: none;
+    max-width: 640px;
+    width: 90%;
+    margin: 0 auto;
+    padding: 40px 20px;
+    animation: fadeIn 0.8s ease-out;
+  }
+
+  .toc-screen.visible {
+    display: block;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .toc-header {
+    text-align: center;
+    margin-bottom: 40px;
+  }
+
+  .toc-header h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    color: #E8D5A3;
+    letter-spacing: 4px;
+    font-variant: small-caps;
+    margin-bottom: 10px;
+  }
+
+  .toc-header .ornament {
+    justify-content: center;
+  }
+
+  .toc-item {
+    display: flex;
+    align-items: baseline;
+    padding: 16px 24px;
+    margin-bottom: 6px;
+    background: rgba(253,246,227,0.05);
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.35s ease;
+    border-left: 3px solid transparent;
+  }
+
+  .toc-item:hover {
+    background: rgba(253,246,227,0.1);
+    border-left-color: #C9A84C;
+    transform: translateX(8px);
+  }
+
+  .toc-num {
+    font-size: 11px;
+    color: #C9A84C;
+    margin-right: 18px;
+    min-width: 80px;
+    font-variant: small-caps;
+    letter-spacing: 2px;
+    opacity: 0.7;
+  }
+
+  .toc-name {
+    font-size: 16px;
+    color: #FDF6E3;
+    flex: 1;
+    font-family: 'Playfair Display', serif;
+  }
+
+  .toc-dots {
+    flex: 1;
+    border-bottom: 1px dotted rgba(201,168,76,0.2);
+    margin: 0 12px;
+    min-width: 30px;
+  }
+
+  .toc-page-num {
+    font-size: 12px;
+    color: #C9A84C;
+    opacity: 0.4;
+    min-width: 30px;
+    text-align: right;
+  }
+
+  .close-book-btn {
+    display: block;
+    margin: 30px auto 0;
+    background: transparent;
+    border: 1px solid rgba(201,168,76,0.3);
+    color: #C9A84C;
+    padding: 10px 28px;
+    border-radius: 4px;
+    font-family: 'Crimson Text', serif;
+    font-size: 12px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  .close-book-btn:hover {
+    background: rgba(201,168,76,0.1);
+    border-color: #C9A84C;
+  }
+
+  /* === STORY READER === */
+  .reader {
+    display: none;
+    max-width: 720px;
+    width: 90%;
+    margin: 0 auto;
+    padding: 30px 20px 60px;
+  }
+
+  .reader.visible {
+    display: block;
+  }
+
+  .reader-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 25px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid rgba(201,168,76,0.15);
+  }
+
+  .back-toc-btn {
+    background: transparent;
+    border: 1px solid rgba(201,168,76,0.25);
+    color: #C9A84C;
+    padding: 8px 18px;
+    border-radius: 4px;
+    font-family: 'Crimson Text', serif;
+    font-size: 12px;
+    letter-spacing: 2px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  .back-toc-btn:hover {
+    background: rgba(201,168,76,0.15);
+  }
+
+  .reader-chapter-label {
+    font-size: 11px;
+    color: #C9A84C;
+    opacity: 0.5;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+  }
+
+  .story-sheet {
+    background: #FDF6E3;
+    padding: 55px 60px;
+    border-radius: 4px;
+    box-shadow: 0 6px 40px rgba(0,0,0,0.2), inset 0 0 80px rgba(139,69,19,0.02);
+    min-height: 500px;
+    position: relative;
+    margin-bottom: 25px;
+  }
+
+  .story-sheet::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 5px;
+    background: linear-gradient(180deg, #6B4423, #C9A84C, #6B4423);
+    opacity: 0.25;
+    border-radius: 4px 0 0 4px;
+  }
+
+  .chapter-label {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 6px;
+    color: #8B4513;
+    margin-bottom: 10px;
+    font-weight: 600;
+  }
+
+  .chapter-headline {
+    font-family: 'Playfair Display', serif;
+    font-size: 34px;
+    font-weight: 700;
+    color: #2C1810;
+    margin-bottom: 25px;
+    line-height: 1.15;
+    font-variant: small-caps;
+  }
+
+  .chapter-divider {
+    width: 70px;
+    height: 2px;
+    background: linear-gradient(90deg, #C9A84C, transparent);
+    margin-bottom: 35px;
+    opacity: 0.6;
+  }
+
+  .story-body {
+    font-size: 16px;
+    line-height: 1.9;
+    color: #2C1810;
+    text-align: justify;
+  }
+
+  .story-body p {
+    margin-bottom: 1.3em;
+    text-indent: 2em;
+  }
+
+  .story-body p:first-of-type::first-letter {
+    font-family: 'Playfair Display', serif;
+    font-size: 3.4em;
+    float: left;
+    line-height: 0.75;
+    padding-right: 10px;
+    padding-top: 6px;
+    color: #8B4513;
+    font-weight: 700;
+  }
+
+  .story-body em {
+    font-style: italic;
+    color: #5C4033;
+  }
+
+  .story-body strong {
+    font-weight: 600;
+    color: #2C1810;
+  }
+
+  .dedication-block {
+    text-align: center;
+    font-style: italic;
+    color: #5C4033;
+    margin: 50px 0;
+    font-size: 15px;
+    line-height: 2.2;
+  }
+
+  .dedication-line {
+    width: 50px;
+    height: 1px;
+    background: #C9A84C;
+    margin: 25px auto;
+    opacity: 0.4;
+  }
+
+  .the-end {
+    text-align: center;
+    font-variant: small-caps;
+    letter-spacing: 6px;
+    color: #5C4033;
+    margin-top: 50px;
+    font-size: 14px;
+    font-family: 'Playfair Display', serif;
+  }
+
+  .page-num {
+    position: absolute;
+    bottom: 22px;
+    right: 60px;
+    font-size: 12px;
+    color: #5C4033;
+    opacity: 0.35;
+  }
+
+  /* Navigation */
+  .reader-nav {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 25px;
+    padding: 15px;
+  }
+
+  .nav-btn {
+    background: #4A1C1C;
+    color: #E8D5A3;
+    border: 1px solid #6B4423;
+    padding: 12px 28px;
+    border-radius: 4px;
+    font-family: 'Crimson Text', serif;
+    font-size: 13px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  .nav-btn:hover:not(:disabled) {
+    background: #6B2E2E;
+    box-shadow: 0 0 20px rgba(201,168,76,0.2);
+  }
+
+  .nav-btn:disabled {
+    opacity: 0.25;
+    cursor: not-allowed;
+  }
+
+  .nav-label {
+    font-size: 13px;
+    color: #C9A84C;
+    opacity: 0.5;
+    letter-spacing: 2px;
+    min-width: 100px;
+    text-align: center;
+    font-variant: small-caps;
+  }
+
+  /* Animations */
+  .fade-in-up {
+    animation: fadeInUp 0.7s ease-out;
+  }
+
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .page-turn-anim {
+    animation: pageTurn 0.6s ease-out;
+  }
+
+  @keyframes pageTurn {
+    from { opacity: 0; transform: translateX(40px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  /* Responsive */
+  @media (max-width: 600px) {
+    .book-scene { width: 260px; height: 370px; }
+    .cover-front, .cover-back { width: 260px; height: 370px; }
+    .cover-title { font-size: 22px; }
+    .spine { width: 36px; height: 370px; left: -36px; }
+    .pages-block { width: 245px; height: 350px; }
+    .story-sheet { padding: 30px 25px; }
+    .chapter-headline { font-size: 24px; }
+    .story-body { font-size: 15px; }
+  }
+</style>
+<base target="_blank">
+</head>
+<body>
+
+<!-- LANDING / BOOK COVER -->
+<div class="landing" id="landing">
+  <div class="landing-title">A Story For You</div>
+
+  <div class="book-scene" id="bookScene" onclick="openBook()">
+    <div class="book-inner">
+      <div class="spine">
+        <div class="spine-ribs">
+          <div class="spine-rib"></div>
+          <div class="spine-rib"></div>
+          <div class="spine-rib"></div>
+          <div class="spine-rib"></div>
+          <div class="spine-rib"></div>
+        </div>
+        <div class="spine-text">The Billionaire &amp; the Village Girl</div>
+      </div>
+      <div class="pages-block"></div>
+      <div class="cover-front">
+        <div class="ornament">
+          <div class="ornament-line"></div>
+          <div class="ornament-diamond"></div>
+          <div class="ornament-line"></div>
+        </div>
+        <div class="cover-title">The Billionaire<br>&amp; the<br>Village Girl</div>
+        <div class="cover-subtitle">A Love Story</div>
+        <div class="cover-author">Written For You</div>
+        <div class="ornament">
+          <div class="ornament-line"></div>
+          <div class="ornament-diamond"></div>
+          <div class="ornament-line"></div>
+        </div>
+        <div class="click-hint">Click to Open</div>
+      </div>
+      <div class="cover-back">
+        <div class="back-blurb">
+          "In a remote village where mango trees touch the sky,<br>
+          a girl named Potato hides a billion-dollar secret...<br><br>
+          And the billionaire who came to claim her empire<br>
+          may just lose his heart instead."
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TABLE OF CONTENTS -->
+<div class="toc-screen" id="tocScreen">
+  <div class="toc-header">
+    <h2>Contents</h2>
+    <div class="ornament">
+      <div class="ornament-line"></div>
+      <div class="ornament-diamond"></div>
+      <div class="ornament-line"></div>
+    </div>
+  </div>
+
+  <div class="toc-item" onclick="goToChapter(0)">
+    <span class="toc-num">Prologue</span>
+    <span class="toc-name">The Fall</span>
+    <span class="toc-dots"></span>
+    <span class="toc-page-num">1</span>
+  </div>
+  <div class="toc-item" onclick="goToChapter(1)">
+    <span class="toc-num">Chapter I</span>
+    <span class="toc-name">The Pothole</span>
+    <span class="toc-dots"></span>
+    <span class="toc-page-num">5</span>
+  </div>
+  <div class="toc-item" onclick="goToChapter(2)">
+    <span class="toc-num">Chapter II</span>
+    <span class="toc-name">The House of Secrets</span>
+    <span class="toc-dots"></span>
+    <span class="toc-page-num">12</span>
+  </div>
+  <div class="toc-item" onclick="goToChapter(3)">
+    <span class="toc-num">Chapter III</span>
+    <span class="toc-name">The Goat Tribunal</span>
+    <span class="toc-dots"></span>
+    <span class="toc-page-num">19</span>
+  </div>
+  <div class="toc-item" onclick="goToChapter(4)">
+    <span class="toc-num">Chapter IV</span>
+    <span class="toc-name">The Cricket and the Dark</span>
+    <span class="toc-dots"></span>
+    <span class="toc-page-num">26</span>
+  </div>
+  <div class="toc-item" onclick="goToChapter(5)">
+    <span class="toc-num">Chapter V</span>
+    <span class="toc-name">The Bracelet and the Storm</span>
+    <span class="toc-dots"></span>
+    <span class="toc-page-num">33</span>
+  </div>
+
+  <button class="close-book-btn" onclick="closeBook()">Close Book</button>
+</div>
+
+<!-- STORY READER -->
+<div class="reader" id="reader">
+  <div class="reader-header">
+    <button class="back-toc-btn" onclick="backToTOC()">Contents</button>
+    <span class="reader-chapter-label" id="readerLabel">Prologue</span>
+    <div style="width:80px;"></div>
+  </div>
+
+  <div class="story-sheet page-turn-anim" id="storySheet">
+    <div class="chapter-label" id="chapterLabel">Prologue</div>
+    <div class="chapter-headline" id="chapterHeadline">The Fall</div>
+    <div class="chapter-divider"></div>
+    <div class="story-body" id="storyBody"></div>
+    <div class="page-num" id="pageNum">1</div>
+  </div>
+
+  <div class="reader-nav">
+    <button class="nav-btn" id="prevBtn" onclick="prevChapter()">Previous</button>
+    <span class="nav-label" id="navLabel">Prologue</span>
+    <button class="nav-btn" id="nextBtn" onclick="nextChapter()">Next</button>
+  </div>
+</div>
+
+<script>
+const chapters = [
+  {
+    label: "Prologue",
+    title: "The Fall",
+    page: "1",
+    text: `<p>The sky above Zurich had been the color of polished steel that morning, clouds hanging low and heavy as if the heavens themselves were bearing witness. When the news reached the estate—delivered not by a phone call, but by the grim-faced attorney who appeared at the gates with his briefcase clutched like a shield—fifteen years of carefully constructed silence began to unravel.</p>
+<p>Mia Chen had been three years old when her parents' jet disappeared over the Atlantic. She remembered almost nothing of them: the faint scent of jasmine on a woman's dress, the deep rumble of a man&rsquo;s laugh, the way sunlight had filtered through the windows of a home she would never see again. What she remembered, with the kind of visceral clarity that branded itself into childhood memory, was the screaming.</p>
+<p>The aunts. The uncles. The cousins who had once smiled at her with indulgent patience, suddenly baring teeth like wolves circling a wounded animal. They had wanted Kol, her baby brother, barely two years younger, because Kol held the keys to the kingdom. Their father&rsquo;s will had been explicit: the boy inherited the company, the girl inherited everything else—the liquid assets, the properties, the trust funds that had been built over three generations.</p>
+<p>What the will hadn&rsquo;t accounted for was greed.</p>
+<p>Aunt Vivian—her father&rsquo;s sister, a woman whose smile never reached her eyes—had swept in with legal documents and fabricated concern. She won custody while Mia&rsquo;s grandparents were trapped overseas, dealing with the diplomatic nightmare of their children&rsquo;s deaths in foreign airspace. For two years, Mia and Kol had existed in a gilded prison, fed enough to survive but starved of everything that mattered. No school. No doctors. No love. Vivian drained the company&rsquo;s accounts like a vampire, buying yachts and diamonds while the shareholders fled and the debt accumulated like snowfall in a storm that would never end.</p>
+<p>When the creditors finally came—when the company was stripped for parts and the debt remained, a mountain of it, chained to a child&rsquo;s name—Vivian ran. She vanished into the labyrinth of offshore accounts and false identities, leaving Kol legally shackled to a financial ruin he couldn&rsquo;t even pronounce.</p>
+<p>No one else wanted them. Two children with a billion-dollar anchor tied to their ankles.</p>
+<p>No one, except the grandparents.</p>
+<p>Eleanor and William Chen arrived at the foster facility like a thunderclap. They didn&rsquo;t negotiate. They didn&rsquo;t explain. They gathered their grandchildren into arms that smelled of lavender and pipe tobacco, and they disappeared into the countryside, to a village so small it barely registered on satellite maps.</p>
+<p>Village A.</p>
+<p>There, Mia grew up climbing mango trees and learning to mend tractor engines. There, Kol discovered computers, building worlds in code while the real one tried to forget he existed. There, they became ghosts—beautiful, brilliant ghosts, hidden in plain sight beneath the radar of a world that had tried to devour them.</p>
+<p>Fifteen years of peace.</p>
+<p>Fifteen years, until the Tuesday that changed everything.</p>`
+  },
+  {
+    label: "Chapter I",
+    title: "The Pothole",
+    page: "5",
+    text: `<p>The road into Village A had been unpaved since the Ming Dynasty, or at least that&rsquo;s what Grandpa William claimed whenever the municipal repair trucks failed to appear. It was a ribbon of rust-colored dust and volcanic craters, winding through rice paddies that shimmered like green glass in the afternoon sun.</p>
+<p>Mia walked it barefoot, as she always did when the weather held. Her basket hung heavy with mangoes from the orchard—golden, sun-warmed, their sweetness perfuming the humid air. She wore faded denim cutoffs and a white tank top that had belonged to her grandmother twenty years ago, her dark hair tied back with a strip of leather, escaping in wisps around her face.</p>
+<p>At twenty, Mia Chen was a study in contradictions. Her hands were calloused from farm work, her nails perpetually rimmed with earth, but her face—her face had the kind of bone structure that made strangers stop mid-sentence. High cheekbones. Eyes the color of strong tea, tilted slightly at the corners, framed by lashes that required no cosmetic enhancement. A mouth that smiled easily but concealed a will of iron.</p>
+<p>She was beautiful. She knew it, the way one knows the sky is blue—not with vanity, but with simple acceptance. What she valued more was her ability to climb a forty-foot tree in under a minute, or diagnose a carburetor issue by sound alone.</p>
+<p>The engine noise reached her first.</p>
+<p>It didn&rsquo;t belong. Village A&rsquo;s soundtrack was roosters, distant tractors, and the occasional scooter puttering toward the market. This was a shriek of precision engineering, a howl of carbon fiber and turbocharged fury, approaching at a speed that suggested either suicidal intent or profound ignorance.</p>
+<p>Mia stepped to the edge of the road, hugging her basket, as the black Lamborghini Huracán crested the hill.</p>
+<p>It was absurd. The car looked like something from a science fiction film, all angles and aggression, its paint so polished it reflected the clouds like obsidian. It was also, she noted with the practicality of someone who had spent her life fixing machinery, completely unsuited for the terrain ahead.</p>
+<p>&ldquo;Oh, you poor stupid thing,&rdquo; she murmured, not sure if she meant the car or the driver.</p>
+<p>The pothole was a village landmark. The Big Crater, the children called it. It had swallowed a motorcycle last monsoon season, and the year before that, a delivery truck had required three tractors and a prayer circle to extract.</p>
+<p>The Lamborghini hit it at eighty miles per hour.</p>
+<p>The sound was spectacular—a bang like a gunshot, the shriek of tortured metal, and then the vehicle was spinning, kicking up a tornado of red dust, coming to rest at a forty-five-degree angle in the drainage ditch not three feet from where Mia stood.</p>
+<p>She didn&rsquo;t flinch. She&rsquo;d seen worse. Last year, a water buffalo had charged through the Zhangs&rsquo; tofu shop.</p>
+<p>The driver&rsquo;s door opened.</p>
+<p>He unfolded from the interior like a creature from another dimension. Charcoal Tom Ford suit, tailored within an inch of its life. Italian leather shoes that probably cost more than the village&rsquo;s annual GDP. Sunglasses with frames so slender they looked like architectural sketches. He was tall—six foot two, maybe—and built with the lean elegance of someone who paid a great deal of money to maintain exactly that physique.</p>
+<p>He removed his sunglasses and looked around with the dazed expression of a man who had just discovered that Mars had breathable atmosphere.</p>
+<p>The dust settled. A chicken wandered past, clucking with what sounded suspiciously like judgment.</p>
+<p>Mia took a bite of mango and waited.</p>
+<p>&ldquo;Excuse me,&rdquo; he said. His voice was educated, expensive, the kind of voice that had been trained in boardrooms and private clubs. He coughed, waving a hand in front of his face. &ldquo;Where is the nearest five-star hotel? My GPS appears to be... malfunctioning.&rdquo;</p>
+<p>Mia chewed slowly, letting the sweetness coat her tongue. She looked at him. She looked at his flat tire, which was less a tire now and more a modern art sculpture of shredded rubber. She looked at his expression, which combined arrogance with a flicker of genuine panic he was trying very hard to suppress.</p>
+<p>&ldquo;Well,&rdquo; she said, her voice carrying the lilt of the countryside, warm and unhurried. &ldquo;The nearest five-star hotel would be about four hours that way.&rdquo; She pointed toward the horizon. &ldquo;But the nearest shade tree is right there, and it&rsquo;s free.&rdquo;</p>
+<p>He stared at her.</p>
+<p>She stared back, her expression pleasantly blank, the picture of rural innocence.</p>
+<p>Something in his posture shifted. The arrogance cracked, just slightly, revealing the man beneath. He checked his phone. Checked it again. Held it up to the sky as if he could coax a signal from the clouds by sheer force of will.</p>
+<p>&ldquo;No signal,&rdquo; he muttered.</p>
+<p>&ldquo;Nope.&rdquo;</p>
+<p>&ldquo;No spare tire.&rdquo;</p>
+<p>&ldquo;Wouldn&rsquo;t help. You bent the rim.&rdquo;</p>
+<p>He looked at her then, really looked at her, as if seeing her for the first time. Something flickered in his eyes—surprise, perhaps, or the first dim recognition that his universe had expanded to include phenomena he couldn&rsquo;t control.</p>
+<p>&ldquo;Can you help me?&rdquo; The words came out stiff, unused, like a language he was learning for the first time.</p>
+<p>Mia considered. She considered the file she knew existed somewhere in the world, the one with her childhood photograph. She considered the debt collectors who still hunted her brother&rsquo;s name. She considered the fact that this man, in his five-thousand-dollar suit, represented everything she had spent fifteen years hiding from.</p>
+<p>But Grandpa William had raised her to be kind, even when kindness was complicated.</p>
+<p>&ldquo;I suppose,&rdquo; she said, shifting her basket to her other hip. &ldquo;You can use our landline. If the storm didn&rsquo;t take it down. Come on, Mr.—?&rdquo;</p>
+<p>&ldquo;Sterling. Leo Sterling.&rdquo;</p>
+<p>Mia&rsquo;s heart didn&rsquo;t stutter. It performed a full cardiac arrest, then restarted with a vengeance.</p>
+<p>Sterling.</p>
+<p>Sterling Global.</p>
+<p>The company that had been tracking their debt for a decade, buying up the scattered remnants of her father&rsquo;s empire piece by piece, hunting the missing heirs with the relentless patience of a predator that never sleeps.</p>
+<p>She kept her face blank. She kept her smile easy. But inside, something cold and ancient uncoiled in her chest.</p>
+<p>&ldquo;Potato,&rdquo; she said. &ldquo;My name is Potato.&rdquo;</p>`
+  },
+  {
+    label: "Chapter II",
+    title: "The House of Secrets",
+    page: "12",
+    text: `<p>The Chen homestead sat at the end of a dirt path lined with hibiscus, a sprawling wooden structure that had been built in stages over sixty years, each addition reflecting the family&rsquo;s needs rather than any architectural philosophy. The front porch sagged comfortably. The roof was patched with tin and optimism. A goat named Chairman Mao—named by Grandpa during a particularly spirited game of mahjong—regarded Leo with the flat, judging stare of a creature who had seen many things and approved of none.</p>
+<p>Leo followed Mia up the path, his ruined shoes making unhappy squelching sounds in the mud. He had removed his jacket and rolled up his sleeves, revealing forearms that were surprisingly toned beneath the luxury. Mia filed this observation away with the same detachment she used when assessing tractor parts.</p>
+<p>&ldquo;Potato,&rdquo; Leo said, trying the name out. &ldquo;That&rsquo;s... unusual.&rdquo;</p>
+<p>&ldquo;My grandparents love agriculture,&rdquo; Mia said smoothly. &ldquo;Very passionate about root vegetables.&rdquo;</p>
+<p>From the kitchen window, a snort erupted, followed by a sound like someone trying to swallow a laugh and a mango simultaneously.</p>
+<p>Kol.</p>
+<p>Mia&rsquo;s brother was eighteen, all elbows and angles and nervous energy, with the kind of face that made him look perpetually sixteen. He was currently hunched over his laptop at the kitchen table, surrounded by a fortress of energy drink cans and circuit boards, his dark hair standing in tufts where he&rsquo;d run his hands through it.</p>
+<p>When Leo stepped through the door—still trying to brush dust from his trousers with the helpless dignity of a fallen aristocrat—Kol looked up.</p>
+<p>His face went white.</p>
+<p>His laptop slid six inches across the table.</p>
+<p>&ldquo;Yo,&rdquo; Kol whispered, the moment Leo turned to examine a photograph on the wall. &ldquo;Mia. That&rsquo;s Leo Sterling. His family owns the firm that&rsquo;s been tracking our debt. He&rsquo;s literally the guy. The one they&rsquo;ve been sending to find us.&rdquo;</p>
+<p>Mia&rsquo;s smile didn&rsquo;t waver. She busied herself with the kettle, her back to the room, her voice barely audible. &ldquo;You&rsquo;re sure?&rdquo;</p>
+<p>&ldquo;I have his face memorized from the corporate filings. I&rsquo;d know that jawline anywhere. Also, his watch is a Patek Philippe Nautilus. Only forty made. He&rsquo;s definitely the heir.&rdquo;</p>
+<p>Mia risked a glance. Leo was currently squinting at a fly that had landed on his sleeve, his expression suggesting he was negotiating a hostile takeover rather than dealing with an insect.</p>
+<p>&ldquo;He looks like he&rsquo;d cry if a chicken looked at him too hard,&rdquo; she murmured.</p>
+<p>&ldquo;Mia. Focus. He&rsquo;s here. He found us.&rdquo;</p>
+<p>&ldquo;He didn&rsquo;t find us. He hit a pothole. There&rsquo;s a difference.&rdquo;</p>
+<p>But Kol was right. The danger was real, coiled and waiting. If Leo Sterling knew who they were—if he had come here intentionally—then fifteen years of hiding were about to end. The debt would swallow them whole. The creditors would descend. Aunt Vivian, wherever she was, would smell blood in the water.</p>
+<p>Mia made her decision in the space between heartbeats.</p>
+<p>Operation: Hide the Identity.</p>
+<p>She turned, the kettle forgotten, and launched into the performance of her life.</p>
+<p>&ldquo;Oh, Mr. City Boy!&rdquo; she exclaimed, her voice climbing an octave, her accent thickening into something from a provincial tourism video. &ldquo;You like the tea? It is made from special village grass. Very good for the brain!&rdquo;</p>
+<p>Leo turned, his eyebrows performing a complex gymnastics routine. &ldquo;I... yes. It&rsquo;s surprisingly... organic.&rdquo;</p>
+<p>&ldquo;Organic! Yes! Very organic! We grow everything organic. Even the chickens are organic. Very free range. Very happy chickens.&rdquo;</p>
+<p>Kol had buried his face in his hands, his shoulders shaking with suppressed hysteria.</p>
+<p>&ldquo;Tell me, local girl,&rdquo; Leo continued, his eyes narrowing slightly. &ldquo;What is your name?&rdquo;</p>
+<p>Mia blinked, maintaining the wide-eyed innocence of a Disney princess who had never seen a tax form. &ldquo;My name? Oh. Yes. My name is... Potato. Potato Chen.&rdquo;</p>
+<p>&ldquo;Potato Chen.&rdquo;</p>
+<p>&ldquo;Yes. Because of the agriculture.&rdquo;</p>
+<p>Leo stared at her for a long moment. Something moved behind his eyes—calculation, suspicion, or perhaps just the slow realization that his day had taken a turn into surrealism. Then, to Mia&rsquo;s relief, he simply nodded.</p>
+<p>&ldquo;Potato Chen. Charmed.&rdquo;</p>
+<p>He didn&rsquo;t believe her. She could see it in the set of his jaw, the way his gaze lingered on her face a moment too long. But he was stranded, his phone was dead, and his car was currently being inspected by a goat with revolutionary sympathies. He had no choice but to play along.</p>
+<p>The landline, when they reached it, was dead. The storm from three nights prior had done something creative to the junction box, and Grandpa wouldn&rsquo;t be able to fix it until tomorrow.</p>
+<p>Leo Sterling, billionaire heir to a financial empire, was officially stranded in a house with no internet, no cell service, and a girl named Potato.</p>
+<p>Grandpa William emerged from the back shed, wiping engine grease on his overalls, took one look at Leo&rsquo;s shoes, and made a decision.</p>
+<p>&ldquo;Young man,&rdquo; he said, his voice gravelly with decades of unfiltered cigarettes. &ldquo;You look useless.&rdquo;</p>
+<p>&ldquo;I beg your pardon?&rdquo;</p>
+<p>&ldquo;The goats broke the fence. Again. Chairman Mao led a rebellion. If you&rsquo;re under my roof, you work.&rdquo;</p>
+<p>Before Leo could mount a defense, a pair of faded denim overalls—size XXL, smelling faintly of hay and honest labor—hit him in the chest.</p>
+<p>&ldquo;Change,&rdquo; Grandpa commanded. &ldquo;You&rsquo;re fixing a fence.&rdquo;</p>`
+  },
+  {
+    label: "Chapter III",
+    title: "The Goat Tribunal",
+    page: "19",
+    text: `<p>Twenty minutes later, Leo Sterling stood in the backyard mud, looking like a designer scarecrow. The overalls were three sizes too large, the straps hanging off his shoulders, the pant legs rolled up to reveal ankles that had never seen direct sunlight. He held a hammer like it was a live grenade.</p>
+<p>The goats watched him from a safe distance, a jury of furry faces passing silent judgment.</p>
+<p>Mia sat on the fence rail, her legs swinging, a mango in one hand and a profound sense of amusement in her heart. She had changed into a sundress—old, floral, something her grandmother had sewn—and her hair was coming loose from its leather tie, framing her face in dark waves.</p>
+<p>&ldquo;The nail goes in the wood,&rdquo; she called out helpfully. &ldquo;Not the air.&rdquo;</p>
+<p>&ldquo;I know where the nail goes,&rdquo; Leo snapped, adjusting his grip. He swung.</p>
+<p>The hammer missed the nail by four inches, struck the wood at a catastrophic angle, and ricocheted backward with the physics of a cartoon.</p>
+<p>&ldquo;OW!&rdquo;</p>
+<p>He hopped on one foot, clutching his thumb, lost his balance on the uneven ground, and fell backward into a pile of hay with the grace of a felled oak.</p>
+<p>The goats bleated. It sounded like laughter.</p>
+<p>Mia did laugh. She laughed so hard she nearly fell off the fence, the sound bursting from her like sunlight through clouds, unguarded and genuine. She hopped down and walked over, offering her hand.</p>
+<p>&ldquo;Need some help, Mr. Corporate Merger?&rdquo;</p>
+<p>Leo looked up. The sun was behind her, turning her hair into a halo, illuminating the dust motes dancing around her. She was smiling, her eyes crinkled, her head tilted, and something in his chest performed a maneuver that no amount of cardio training had prepared him for.</p>
+<p>He took her hand.</p>
+<p>It was a mistake. Or perhaps it was exactly right. Instead of pulling himself up, he pulled—she stumbled forward, off balance, and suddenly they were close. Very close. She was kneeling in the hay beside him, her hand still in his, her face inches from his. He could smell mango on her breath, could see the flecks of gold in her brown eyes, could count the individual lashes that framed them.</p>
+<p>&ldquo;You have a very loud laugh,&rdquo; he said, his voice softer than he intended, &ldquo;for someone named Potato.&rdquo;</p>
+<p>Mia&rsquo;s heart performed that stutter again. She felt the heat rise to her cheeks, the dangerous warmth that had nothing to do with the sun. She pulled her hand free, stood up too quickly, and turned away to hide her face.</p>
+<p>&ldquo;You have a very weak grip,&rdquo; she shot back, her voice breathless, &ldquo;for someone who talks so big.&rdquo;</p>
+<p>She walked toward the house, her heart hammering a rhythm that spelled danger in every language. She needed distance. She needed to remember who he was, what he represented, why she was lying to him.</p>
+<p>As she passed his discarded jacket, something slipped from the pocket and landed in the mud with a soft plop.</p>
+<p>A file. Manila. Unmarked.</p>
+<p>Mia glanced back. Leo was still sitting in the hay, staring at his hand as if it had betrayed him. She bent, picked up the file, and flipped it open.</p>
+<p>Her breath stopped.</p>
+<p><strong>PROJECT: RECLAIM ASSETS</strong></p>
+<p><strong>TARGET: THE MISSING HEIRS OF THE 300 BILLION ESTATE</strong></p>
+<p>Inside, a photograph. Faded, creased at the corners. Two children on a lawn, holding hands. A girl with pigtails and a gap-toothed smile. A boy with a toy airplane, grinning at the camera.</p>
+<p>Mia and Kol. Five and three. The last photograph taken before the world ended.</p>
+<p>She snapped the file shut and shoved it down the back of her jeans, her heart now pounding for entirely different reasons. He was looking for them. Actively, personally, obsessively. The file was worn at the edges, handled frequently, annotated in a handwriting she didn&rsquo;t recognize.</p>
+<p>But looking back at him—still sitting in the hay, frowning at his bruised thumb with the perplexed expression of a man who had never encountered manual labor—she realized the truth.</p>
+<p>He had no idea what they looked like now. He had childhood photographs, fifteen years out of date. He was hunting ghosts with a map drawn in another century.</p>
+<p>She had to get that file back to him before he noticed it was missing. But more importantly, she had to get him out of here before he put the pieces together.</p>
+<p>Before she did something stupid, like fall for the man who held her family&rsquo;s destruction in his hands.</p>`
+  },
+  {
+    label: "Chapter IV",
+    title: "The Cricket and the Dark",
+    page: "26",
+    text: `<p>The power went out at 9:47 PM, which was early by Village A standards, but the storm had weakened something in the grid, and Grandpa&rsquo;s muttered curses from the generator shed suggested repairs would wait until morning.</p>
+<p>Mia lit candles. The house transformed into a cathedral of shadows, amber light flickering against walls that held sixty years of memories. She could hear Kol in his room, the tap-tap-tap of his keyboard, the sound of a mind that never stopped working, always searching for a way to fix what was broken.</p>
+<p>She was in the kitchen, washing dishes by candlelight, when the scream came.</p>
+<p>It was not a small scream. It was not a manly scream. It was the scream of someone who had encountered something terrible in the dark, a sound of pure, unfiltered terror that echoed through the wooden halls.</p>
+<p>Mia grabbed a flashlight and ran.</p>
+<p>She found Leo standing on top of his bed in the guest room, his hair wild, his eyes wide, holding a pillow before him like a shield. He was wearing silk pajama pants—of course he had silk pajama pants in his overnight bag—and no shirt, and he was pointing with a trembling finger at the floor.</p>
+<p>&ldquo;There,&rdquo; he whispered, his voice cracking. &ldquo;There.&rdquo;</p>
+<p>Mia followed the beam of her flashlight.</p>
+<p>A cricket.</p>
+<p>Small. Brown. Perfectly harmless. Currently exploring the territory near Leo&rsquo;s discarded Italian loafers.</p>
+<p>&ldquo;You have got to be kidding me,&rdquo; she said.</p>
+<p>&ldquo;I can handle a board of directors,&rdquo; Leo said, his voice climbing toward hysteria. &ldquo;I can handle hostile takeovers. I don&rsquo;t negotiate with insects.&rdquo;</p>
+<p>Mia sighed, walked over, and scooped the cricket up in her bare hands. It chirped once, politely, and she deposited it out the window.</p>
+<p>&ldquo;There,&rdquo; she said, dusting her palms. &ldquo;The monster is vanquished, my brave knight.&rdquo;</p>
+<p>Leo lowered his pillow. He stepped off the bed. And in the darkness, his foot caught the edge of the blanket.</p>
+<p>He fell.</p>
+<p>She reached for him.</p>
+<p>They went down together, a tangle of limbs and surprise, landing on the mattress in a heap. The flashlight rolled away, its beam illuminating the ceiling in a circle of pale light. Mia found herself on her back, Leo above her, his hands planted on either side of her shoulders, his face inches from hers.</p>
+<p>The world contracted to the space between them.</p>
+<p>She could feel his breath, warm and quick, against her lips. She could see the pulse hammering in his throat, the dilation of his pupils, the way his gaze traced her features as if memorizing them. The candlelight from the hall cast him in gold and shadow, and he was beautiful—not the polished, distant beauty of magazine spreads, but something raw and real and terrifying.</p>
+<p>&ldquo;You&rsquo;re really something else,&rdquo; he whispered. &ldquo;You know that?&rdquo;</p>
+<p>Mia couldn&rsquo;t speak. Her heart was a drum solo, her blood a river of fire. She watched him lean closer, watched the distance between them shrink to nothing, felt the magnetic pull that had nothing to do with logic and everything to do with gravity—</p>
+<p>&ldquo;Am I interrupting the corporate merger,&rdquo; a voice drawled from the doorway, &ldquo;or can I get my phone charger?&rdquo;</p>
+<p>Kol stood in the frame, flashlight in hand, mango in the other, his expression the picture of teenage innocence that absolutely wasn&rsquo;t.</p>
+<p>Leo rolled off her with the speed of a man who had touched a hot stove. Mia sat up, her face burning, her mind a tornado of curses she couldn&rsquo;t voice in front of her brother.</p>
+<p>&ldquo;It&rsquo;s on the dresser,&rdquo; she managed.</p>
+<p>&ldquo;Cool.&rdquo; Kol took a bite of mango, his eyes darting between them with the sharpness of a boy who had spent his life learning to read hidden threats. &ldquo;Don&rsquo;t mind me. Just... continue your... business negotiations.&rdquo;</p>
+<p>He left. The moment shattered like glass.</p>
+<p>Mia stood, straightened her dress, and walked out without looking back. She couldn&rsquo;t. If she looked at Leo Sterling one more time, she might forget why she was supposed to hate him.</p>`
+  },
+  {
+    label: "Chapter V",
+    title: "The Bracelet and the Storm",
+    page: "33",
+    text: `<p>The mechanic arrived at dawn, a village elder named Old Man Wu who had been fixing machinery since before Leo was born. He took one look at the Lamborghini, spat tobacco juice into the dust, and declared it would need three days and a part from the city.</p>
+<p>Leo, freshly showered and back in his charcoal suit, looked like a different man. The hay was gone from his hair. The mud was gone from his shoes. But something remained in his eyes—a softness, a confusion, a hunger that hadn&rsquo;t been there when he arrived.</p>
+<p>He found Mia on the porch, watching the morning mist rise from the rice paddies. She hadn&rsquo;t slept. She&rsquo;d spent the night staring at the ceiling, listening to her brother&rsquo;s keyboard and her own traitorous heartbeat.</p>
+<p>&ldquo;Potato,&rdquo; Leo said.</p>
+<p>She didn&rsquo;t turn. &ldquo;Mr. Sterling.&rdquo;</p>
+<p>He sat beside her on the step, close enough that she could smell his cologne—something expensive and subtle, sandalwood and bergamot. He reached into his pocket and withdrew a small velvet box.</p>
+<p>&ldquo;I don&rsquo;t know how to thank you,&rdquo; he said. &ldquo;For the hospitality. For the... monster. For not letting me die of goat-related humiliation.&rdquo;</p>
+<p>He opened the box.</p>
+<p>The bracelet inside was a waterfall of platinum and diamonds, each stone catching the morning light and throwing it back in prismatic shards. It was vulgar in its beauty, excessive in its value, the kind of gift that said things the giver couldn&rsquo;t voice.</p>
+<p>Mia stared at it. She thought of her mother&rsquo;s jewelry, sold off by Aunt Vivian to pay for a yacht. She thought of the life this bracelet represented, the world of excess and predation that had destroyed her family.</p>
+<p>&ldquo;I can&rsquo;t accept this,&rdquo; she said quietly. &ldquo;I&rsquo;m just... Potato.&rdquo;</p>
+<p>Leo turned to her. His eyes were very green in the morning light, very serious, very young despite the weight they carried.</p>
+<p>&ldquo;I don&rsquo;t care if your name is Tomato,&rdquo; he said. &ldquo;I&rsquo;ve never met anyone like you. I&rsquo;ll be back next week. With a car that can handle the road.&rdquo;</p>
+<p>He reached for her hand. She let him take it, let him slide the bracelet onto her wrist, let him close the clasp with fingers that trembled slightly.</p>
+<p>It was the exact romantic moment that the universe apparently couldn&rsquo;t tolerate.</p>
+<p>The sound of engines shattered the morning. Not one engine. Three. Massive, diesel, armored. They came over the hill like a military convoy, black SUVs with tinted windows, kicking up a wall of dust that blotted out the sun.</p>
+<p>They blocked the road. They blocked Leo&rsquo;s car. They surrounded the house with the precision of a practiced maneuver.</p>
+<p>Doors opened. Men emerged. Not men, really—thugs, muscle, hired intimidation in cheap suits and expensive sunglasses. They formed a corridor, and through it walked a woman.</p>
+<p>Vivian.</p>
+<p>Fifteen years had not been kind. She was heavier, her face a mask of fillers and resentment, draped in jewelry that clanked like chains. Her sunglasses were oversized, her lips painted the color of dried blood. She moved with the swagger of someone who had never faced consequences, who had spent a decade and a half running and blaming and waiting for her second chance.</p>
+<p>She laughed. It was the sound of broken glass in a blender.</p>
+<p>&ldquo;Look at the little rats,&rdquo; she cooed, her voice carrying across the yard. &ldquo;Hiding in the mud. Did you think I wouldn&rsquo;t find you? Your little brother has been so busy online, trying to clear the family debt. Touching, really. It also means you hold the legal rights to the remaining estate.&rdquo;</p>
+<p>She pulled a sheaf of papers from her designer bag, waving them like a flag.</p>
+<p>&ldquo;Sign these. Transfer the land rights to me. Or your precious grandparents will have a very unfortunate accident.&rdquo;</p>
+<p>Mia stood. Her legs were steady, though her blood had turned to ice. She stepped in front of the porch, placing herself between Vivian and the house, between danger and the only family she had left.</p>
+<p>&ldquo;You want the land?&rdquo; Her voice was iron. &ldquo;You want what my parents left me? Come and take it, you coward.&rdquo;</p>
+<p>Vivian&rsquo;s smile curdled. She gestured. The thugs stepped forward.</p>
+<p>And Leo Sterling stepped in front of Mia.</p>
+<p>He moved with the fluid grace of a man who had finally found his purpose. He didn&rsquo;t hesitate. He didn&rsquo;t flinch. He simply placed himself between her and the world, his back straight, his shoulders broad, his presence suddenly filling the yard like a thunderhead.</p>
+<p>Vivian&rsquo;s smile faltered. &ldquo;Who are you? Get out of the way, city boy.&rdquo;</p>
+<p>Leo removed his sunglasses. His eyes were no longer soft. They were arctic, glacial, the eyes of a man who had been raised in boardrooms and bloodless wars. The goofy, cricket-fearing billionaire was gone. In his place stood a predator who had simply been pretending to be prey.</p>
+<p>&ldquo;Let me introduce myself,&rdquo; he said, and his voice was different. It was the voice of empires. &ldquo;I am Leo Sterling. My father owns Sterling Global. The company that currently holds ninety percent of your debt.&rdquo;</p>
+<p>The color drained from Vivian&rsquo;s face like water from a cracked glass. &ldquo;M-Mr. Sterling?&rdquo;</p>
+<p>&ldquo;I came here,&rdquo; Leo continued, stepping forward, each word a hammer blow, &ldquo;to find the rightful heirs. To return what was stolen from them. And now that I&rsquo;ve found them...&rdquo; He paused, letting the silence stretch. &ldquo;I suggest you remove your thugs from this property. Before I have you arrested for corporate fraud, extortion, and child endangerment within the next five minutes. I have three lawyers on speed dial, and a judge who owes my family a favor.&rdquo;</p>
+<p>Vivian stumbled backward, her sunglasses slipping, her face a mask of dawning horror. &ldquo;Wait... you know who she is?!&rdquo;</p>
+<p>Leo glanced back at Mia. For a split second, the ice melted, and he winked—a quick, conspiratorial flash of the man she had met in the hay pile.</p>
+<p>&ldquo;Of course I do,&rdquo; he said, turning back to Vivian. &ldquo;She&rsquo;s the future Mrs. Sterling. Now get out of my sight.&rdquo;</p>
+<p>The scream that tore from Vivian&rsquo;s throat was not human. It was the sound of greed denied, of fifteen years of scheming collapsing into dust. She scrambled for her SUV, her heels sinking in the mud, her thugs already retreating, the convoy reversing in a chaos of spinning tires and flying dust.</p>
+<p>They vanished over the hill, leaving silence in their wake.</p>
+<p>Mia stood in the yard, the diamond bracelet heavy on her wrist, her heart beating so fast she could feel it in her throat. She looked at Leo—at the man who had just declared her the future Mrs. Sterling to a woman who had destroyed her childhood—and felt something crack inside her. Something that had been locked for fifteen years.</p>
+<p>&ldquo;You knew,&rdquo; she whispered. &ldquo;You knew who I was. This whole time. You knew I wasn&rsquo;t Potato.&rdquo;</p>
+<p>Leo turned. The billionaire mask slipped, and beneath it was the man who had fallen in the hay, who had been afraid of a cricket, who had looked at her like she was the only thing in the world.</p>
+<p>He rubbed the back of his neck, suddenly awkward, suddenly young.</p>
+<p>&ldquo;Honestly?&rdquo; he said. &ldquo;I figured it out last night. When Kol tried to hack my phone using a server with your father&rsquo;s old company encryption. Clever kid. Very subtle.&rdquo;</p>
+<p>Mia&rsquo;s mouth opened. Closed. &ldquo;Then why—&rdquo;</p>
+<p>&ldquo;But I didn&rsquo;t care about the estate, Mia.&rdquo; He stepped closer, close enough that she could see the flecks of gray in his green eyes, the small scar above his eyebrow. &ldquo;I stopped caring about the estate the moment you laughed at me in the hay. I just wanted... I wanted an excuse to stay. To see you smile again. To see if what I was feeling was real, or if I was just a stupid city boy who hit a pothole and lost his mind.&rdquo;</p>
+<p>He reached out, tentative, and brushed a strand of hair from her face. His fingers were warm.</p>
+<p>&ldquo;It&rsquo;s real,&rdquo; he whispered. &ldquo;You&rsquo;re real. And I&rsquo;m not letting you go.&rdquo;</p>
+<p>Mia couldn&rsquo;t help it. She couldn&rsquo;t stop it. She ran.</p>
+<p>She threw her arms around his neck, and he laughed—a sound of pure, surprised joy—and lifted her off the ground, spinning her once in the morning light. She buried her face in his shoulder, smelling sandalwood and hay and something that was just him, and felt the last of her walls crumble into dust.</p>
+<p>From the porch, Grandpa William cleared his throat.</p>
+<p>&ldquo;Hey! Rich boy!&rdquo;</p>
+<p>Leo set Mia down, but didn&rsquo;t let go of her hand.</p>
+<p>&ldquo;You saved the day,&rdquo; Grandpa continued, his voice carrying the weight of absolute authority. &ldquo;But you&rsquo;re still not getting out of fixing that fence next week.&rdquo;</p>
+<p>Leo looked down at Mia. The sun was in his eyes, and he was smiling, and he had never looked more beautiful or more ridiculous.</p>
+<p>&ldquo;I guess,&rdquo; he said, &ldquo;I&rsquo;m moving to the village.&rdquo;</p>
+<div class="dedication-block">
+  <div class="dedication-line"></div>
+  <p>For my love, who is worth more than any empire.</p>
+  <div class="dedication-line"></div>
+</div>
+<p class="the-end">The End</p>`
+  }
+];
+
+let currentChapter = 0;
+
+function openBook() {
+  const scene = document.getElementById('bookScene');
+  scene.classList.add('opened');
+  setTimeout(() => {
+    document.getElementById('landing').style.display = 'none';
+    document.getElementById('tocScreen').classList.add('visible');
+  }, 900);
+}
+
+function closeBook() {
+  document.getElementById('tocScreen').classList.remove('visible');
+  document.getElementById('reader').classList.remove('visible');
+  document.getElementById('landing').style.display = 'flex';
+  document.getElementById('bookScene').classList.remove('opened');
+}
+
+function goToChapter(idx) {
+  currentChapter = idx;
+  document.getElementById('tocScreen').classList.remove('visible');
+  document.getElementById('reader').classList.add('visible');
+  renderChapter();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function backToTOC() {
+  document.getElementById('reader').classList.remove('visible');
+  document.getElementById('tocScreen').classList.add('visible');
+}
+
+function renderChapter() {
+  const ch = chapters[currentChapter];
+  document.getElementById('chapterLabel').textContent = ch.label;
+  document.getElementById('chapterHeadline').textContent = ch.title;
+  document.getElementById('storyBody').innerHTML = ch.text;
+  document.getElementById('pageNum').textContent = ch.page;
+  document.getElementById('readerLabel').textContent = ch.label;
+  document.getElementById('navLabel').textContent = ch.label;
+  document.getElementById('prevBtn').disabled = currentChapter === 0;
+  document.getElementById('nextBtn').disabled = currentChapter === chapters.length - 1;
+
+  // Re-trigger animation
+  const sheet = document.getElementById('storySheet');
+  sheet.classList.remove('page-turn-anim');
+  void sheet.offsetWidth;
+  sheet.classList.add('page-turn-anim');
+}
+
+function nextChapter() {
+  if (currentChapter < chapters.length - 1) {
+    goToChapter(currentChapter + 1);
+  }
+}
+
+function prevChapter() {
+  if (currentChapter > 0) {
+    goToChapter(currentChapter - 1);
+  }
+}
+</script>
+</body>
+</html>
